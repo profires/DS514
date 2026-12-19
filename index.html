@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DS514/515 · Return risk ranking</title>
+<style>
+:root{--paper:#fcfbf6;--ink:#152d32;--muted:#536567;--line:#cdd5cf;--sea:#006d66;--wash:#e7f1eb}
+@media(prefers-color-scheme:dark){:root{--paper:#122326;--ink:#edf4ed;--muted:#b1c3c2;--line:#41575b;--sea:#77dcbe;--wash:#1c3635}}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 6vw;max-width:1080px;background:var(--paper);color:var(--ink);font:18px/1.65 Thonburi,"Leelawadee UI","Noto Sans Thai",Arial,sans-serif}
+header,footer{display:flex;align-items:center;gap:1em;flex-wrap:wrap;padding:24px 0}
+header{border-bottom:1px solid var(--line);justify-content:space-between}
+strong{font-family:ui-monospace,monospace;font-size:16px}
+button{font:inherit;background:transparent;border:0;color:inherit;padding:4px 12px;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+h1{font-size:clamp(32px,4.1vw,52px);line-height:1.3;margin:clamp(36px,7vh,84px) 0 16px;letter-spacing:-.025em}
+p{color:var(--muted);margin:0 0 40px}
+a{color:var(--sea);text-underline-offset:5px}
+nav{border-top:1px solid var(--line)}
+nav a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,3vw,36px);text-decoration:none;padding:24px 8px;border-bottom:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{background:var(--wash)}
+b{display:block;font-size:clamp(21px,3vw,29px);color:var(--ink);line-height:1.35;margin-bottom:5px}
+small{color:var(--muted);font-size:17px}
+i{font:28px sans-serif}
+footer{flex-wrap:wrap;font-size:16px;justify-content:space-between}
+
+summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,3vw,36px);cursor:pointer;padding:24px 8px;color:var(--sea)}
+summary::-webkit-details-marker{display:none}
+summary:hover,summary:focus-visible{background:var(--wash)}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+details[open] i{transform:rotate(45deg)}
+article{padding:0 8px 20px;max-width:800px;margin:auto}
+article p{margin:12px 0 20px;color:var(--ink)}
+h2{font-size:1.15em;margin:20px 0 8px}
+figure{margin:20px 0}
+figcaption{color:var(--muted);font-size:16px}
+.bar{height:16px;background:var(--wash);margin:5px 0 14px}
+.bar span{display:block;height:100%;background:var(--sea)}
+.bar:last-of-type span{background:var(--muted)}
+figure div{display:flex;justify-content:space-between;gap:12px}
+figure strong{white-space:nowrap}
+header a{font-size:16px}
+@media(max-width:540px){header{gap:6px}header a{order:3;width:100%}summary{padding-inline:0}article{padding-inline:0}small{font-size:16px}}
+</style>
+</head>
+<body>
+<header><strong>DS514/515</strong><a href="https://profires.github.io/DS512/" data-en="← Back to DS512/513">← กลับไป DS512/513</a><div><button lang="th" aria-pressed="true">ไทย</button><button lang="en" aria-pressed="false">EN</button></div></header>
+<main>
+<h1 data-en="Which orders should the team prioritize if it can contact only 20%?">ถ้าติดต่อได้เพียง 20% ควรเริ่มจากออเดอร์ไหน</h1><p data-en="In a simulation using 191 orders from Q4 2026, the model found 22 actual returns among its top 38 orders. Random selection would find 12.7 on average.">เมื่อเลือก 38 จาก 191 ออเดอร์ในข้อมูลจำลองไตรมาส 4 ปี 2026 โมเดลพบออเดอร์ที่คืนจริง 22 รายการ เทียบกับการสุ่มที่คาดว่าจะพบ 12.7 รายการ</p>
+<details><summary><strong>01</strong><span><b data-en="Data and modeling">ข้อมูลและการสร้างโมเดล</b><small data-en="See what was known at receipt and how orders were split over time.">ดูว่าทีมรู้อะไรในวันรับสินค้า และแบ่งข้อมูลตามเวลาอย่างไร</small></span><i aria-hidden="true">+</i></summary><article><p data-en="The 2,472 simulated orders span Store, Website and Marketplace. An order counts as a return if at least one item is returned.">ข้อมูลจำลอง 2,472 ออเดอร์มาจาก Store, Website และ Marketplace หากคืนอย่างน้อยหนึ่งชิ้น เรานับว่าออเดอร์นั้นมีการคืน</p><p data-en="Logistic regression scores orders at receipt using the channel, delivery time relative to its channel average and purchase details. Later information such as return dates and net revenue is excluded.">โมเดล Logistic Regression ให้คะแนนเมื่อรับสินค้า โดยใช้ช่องทางขาย เวลาส่งเทียบกับค่าเฉลี่ยของช่องทาง และข้อมูลการซื้อ เราตัดข้อมูลที่รู้ภายหลัง เช่น วันที่คืนและยอดขายสุทธิออก</p><h2 data-en="Train on earlier orders and test on later ones">ฝึกจากอดีต แล้วทดสอบกับช่วงถัดไป</h2><p data-en="Training requires 20 days of follow-up after receipt. We selected settings using five time-based folds on 1,999 orders before July 2026, refit with 159 additional July–September orders, then evaluated 191 Q4 orders.">ก่อนฝึก เรารอให้ครบ 20 วันหลังรับสินค้าเพื่อให้รู้ผลคืน ใช้ 1,999 ออเดอร์ก่อน ก.ค. 2026 เลือกโมเดลด้วยการตรวจสอบตามเวลา 5 รอบ จากนั้นฝึกใหม่โดยเพิ่มอีก 159 ออเดอร์จาก ก.ค.–ก.ย. แล้วทดสอบกับ 191 ออเดอร์ในไตรมาส 4</p></article></details>
+<details><summary><strong>02</strong><span><b data-en="Results at the 20% quota">ผลทดสอบที่โควตา 20%</b><small data-en="Compare default, tuned and random selection at the same 38-order limit.">เปรียบเทียบโมเดลก่อนจูน หลังจูน และการสุ่มที่เลือกเท่ากัน 38 ออเดอร์</small></span><i aria-hidden="true">+</i></summary><article><p data-en="Of 191 orders, 64 had returns. Rounding 191 × 20% down gives 38 slots. We filled them with the highest scores.">ใน 191 ออเดอร์ มี 64 ออเดอร์ที่คืนจริง ทีมเลือกได้ 191 × 20% ปัดลงเหลือ 38 ออเดอร์ เราจึงเรียงคะแนนจากสูงไปต่ำและเลือก 38 อันดับแรก</p><figure><figcaption data-en="Returned orders among 38 selected">จำนวนออเดอร์ที่คืนจริงใน 38 ออเดอร์ที่เลือก</figcaption><div><span data-en="Tuned">หลังจูน</span><strong>22 / 38</strong></div><div class="bar" aria-hidden="true"><span style="width:57.89%"></span></div><div><span data-en="Default">ก่อนจูน</span><strong>22 / 38</strong></div><div class="bar" aria-hidden="true"><span style="width:57.89%"></span></div><div><span data-en="Random (expected)">สุ่ม (ค่าคาดหมาย)</span><strong>12.7 / 38</strong></div><div class="bar" aria-hidden="true"><span style="width:33.42%"></span></div></figure><p data-en="Random selection yields 38 × 64 ÷ 191 ≈ 12.7 expected returns. Both models found 22, giving precision of 22 ÷ 38 = 57.9% and recall of 22 ÷ 64 = 34.4%.">สุ่ม 38 ออเดอร์คาดว่าจะพบ 38 × 64 ÷ 191 ≈ 12.7 ออเดอร์ ส่วนโมเดลทั้งสองพบ 22 ออเดอร์ คิดเป็น 22 ÷ 38 = 57.9% ของคิว (Precision) และ 22 ÷ 64 = 34.4% ของออเดอร์ที่คืนทั้งหมด (Recall)</p><p data-en="Tuning raised average precision across the ranking from 0.561 to 0.602. Both models found the same number of returns in the top 38.">หลังจูน ค่า Average Precision ซึ่งสรุปคุณภาพการจัดอันดับทั้งชุดเพิ่มจาก 0.561 เป็น 0.602 แต่จำนวนที่พบใน 38 อันดับแรกยังเท่าเดิม</p></article></details>
+<details><summary><strong>03</strong><span><b data-en="From retrospective results to a pilot">จากผลย้อนหลังสู่การทดลอง</b><small data-en="Test daily queues and measure whether outreach prevents returns.">ทดสอบคิวรายวันและวัดว่าการติดต่อช่วยลดการคืนได้จริงหรือไม่</small></span><i aria-hidden="true">+</i></summary><article><p data-en="All 38 tuned selections came from Marketplace. The team saw Q4 results before finalizing the evaluation and ranked the entire quarter together. Retest on a fresh period using only orders received by each daily cutoff.">ทั้ง 38 ออเดอร์ที่โมเดลหลังจูนเลือกมาจาก Marketplace ทีมเคยเห็นผลไตรมาส 4 ก่อนกำหนดวิธีประเมินสุดท้าย และจัดอันดับทั้งไตรมาสพร้อมกัน จึงต้องทดสอบอีกครั้งกับช่วงใหม่โดยใช้เฉพาะออเดอร์ที่รับสินค้าแล้วในแต่ละวัน</p><p data-en="Finding 22 returns leaves the impact of outreach unknown. Randomly assign high-risk orders to outreach or usual service. Once the return window closes, compare return rates, net revenue per order and costs.">การพบ 22 ออเดอร์ยังบอกไม่ได้ว่าจะป้องกันการคืนได้กี่ครั้ง ควรสุ่มแบ่งออเดอร์เสี่ยงเป็นกลุ่มที่ทีมติดต่อกับกลุ่มดูแลตามปกติ เมื่อครบระยะคืนจึงเทียบอัตราคืน รายได้สุทธิต่อออเดอร์ และต้นทุน</p></article></details></main>
+<footer><a href="https://github.com/profires/DS514#readme" data-en="Article and code on GitHub">อ่านบทความและดูโค้ดบน GitHub</a><a href="https://github.com/profires/DS514/blob/main/s03_ds514.ipynb">Jupyter Notebook</a><a href="presentation/DS514-EDA.pptx" download>DS514 · PowerPoint</a></footer>
+<script>
+const labels=document.querySelectorAll('[data-en]'),buttons=document.querySelectorAll('button');
+labels.forEach(el=>el.dataset.th=el.textContent);
+function selectLanguage(lang){
+ document.documentElement.lang=lang;
+ labels.forEach(el=>el.textContent=el.dataset[lang]);
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.lang===lang)));
+ try{localStorage.setItem('s03-lang',lang)}catch{}
+}
+let lang='th';
+try{if(localStorage.getItem('s03-lang')==='en')lang='en'}catch{}
+buttons.forEach(b=>b.onclick=()=>selectLanguage(b.lang));
+selectLanguage(lang);
+</script>
+</body></html>
+
